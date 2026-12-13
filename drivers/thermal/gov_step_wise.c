@@ -63,6 +63,21 @@ static unsigned long get_target_state(struct thermal_instance *instance,
 		return next_target;
 	}
 
+	/*
+	 * NeoKernel: once this zone is below its trip, release based on this
+	 * instance's own target rather than the shared cdev state. On SM8450 the
+	 * nine cpu-1-x zones share one cdev (thermal-cluster-1-2); with the stock
+	 * cur_state - 1 rule each zone could only ask for "max of the others - 1",
+	 * so the cdev stayed pinned (seen stuck at step 12 with the CPU at 50 C).
+	 */
+	if (!throttle && trend != THERMAL_TREND_RAISING &&
+	    trend != THERMAL_TREND_RAISE_FULL) {
+		if (instance->target == THERMAL_NO_TARGET ||
+		    instance->target <= instance->lower)
+			return THERMAL_NO_TARGET;
+		return min(instance->target - 1, instance->upper);
+	}
+
 	switch (trend) {
 	case THERMAL_TREND_RAISING:
 		if (throttle) {
