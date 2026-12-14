@@ -1,0 +1,3 @@
+# The top-level .gitignore drops patches/ and *.patch; the ones here are sources.
+!patches/
+!*.patch
