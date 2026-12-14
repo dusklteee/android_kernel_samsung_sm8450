@@ -1,0 +1,15 @@
+--- a/susfs_fp_hook.c
++++ b/susfs_fp_hook.c
+@@ -188,6 +188,12 @@
+  * so verify them and refuse to install rather than find out the hard way. */
+ static bool fp_has_landing_pad(const void *fn)
+ {
++	/* NeoKernel S22: built into the kernel, which runs with BTI off
++	 * (CONFIG_ARM64_BTI_KERNEL=n), so EL1 never checks a landing pad. Built in
++	 * under LLVM CFI, &wrapper is also its .cfi_jt entry, which never starts with
++	 * 'bti c', so the check could only refuse a hook that is safe here. */
++	if (!IS_ENABLED(CONFIG_ARM64_BTI_KERNEL))
++		return true;
+ 	return READ_ONCE(*(const u32 *)fn) == SUSFS_ARM64_BTI_C;
+ }
+ 

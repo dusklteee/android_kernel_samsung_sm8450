@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: GPL-2.0
+config NEOKERNEL_SUSFS
+	bool "Build KernelSU-Next's SUSFS into the kernel"
+	depends on KSU && KPROBES && KALLSYMS
+	default n
+	help
+	  Builds the SUSFS guard from KernelSU-Next/kernel/susfs into the
+	  kernel image, so it comes up at boot without a separate module.
